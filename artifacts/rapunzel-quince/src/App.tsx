@@ -311,7 +311,7 @@ const [nombreTrivia, setNombreTrivia] = useState('');
         </div>
       )}
 
-      {/* MODAL PARA PAGO MÓVIL Y COMPROBANTE */}
+            {/* MODAL PARA PAGO MÓVIL Y COMPROBANTE */}
       {modalPagoOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4 backdrop-blur-sm">
           <div className="relative max-w-sm w-full bg-white rounded-3xl p-6 shadow-2xl border border-[#E5C158]/40 text-left">
@@ -329,46 +329,35 @@ const [nombreTrivia, setNombreTrivia] = useState('');
               <p><strong>C.I:</strong> V-35.040.804</p>
             </div>
 
-            <p className="text-xs text-[#7A6282] mb-2 font-sans font-medium text-center">¿Realizaste tu transferencia? Sube tu comprobante:</p>
-            {!capturaEnviada ? (
-              <div className="space-y-3">
-                <input
-                  type="text"
-                  placeholder="Tu Nombre y Apellido"
-                  value={capturaNombre}
-                  onChange={(e) => setCapturaNombre(e.target.value)}
-                  className="w-full p-3 rounded-xl bg-[#FAF6FF] border border-[#EADBEE] text-sm text-[#4A3462] focus:outline-none font-sans"
-                />
-                <label className="block w-full py-3 bg-[#5B3E7A] text-white text-xs tracking-wider uppercase font-semibold rounded-xl text-center cursor-pointer font-sans shadow-sm">
-                  📷 Adjuntar Captura de Pago
-                  <input 
-                    type="file" 
-                    accept="image/*" 
-                    onChange={() => { 
-                      if(capturaNombre.trim() !== '') {
-                        setCapturaEnviada(true);
-                      } else {
-                        alert("Por favor ingresa tu nombre primero.");
-                      } 
-                    }} 
-                    className="hidden" 
-                  />
-                </label>
-              </div>
-            ) : (
-              <div className="py-3 text-center">
-                <p className="text-sm font-semibold text-[#5B3E7A] font-sans">¡Comprobante adjuntado con éxito!</p>
-                <button 
-                  onClick={() => { setCapturaEnviada(false); setCapturaNombre(''); }}
-                  className="mt-2 text-xs text-[#7A6282] underline font-sans cursor-pointer"
-                >
-                  Subir otro comprobante
-                </button>
-              </div>
-            )}
+            <p className="text-xs text-[#7A6282] mb-3 font-sans font-medium text-center">
+              ¿Realizaste tu transferencia? Envía el capture directo por WhatsApp:
+            </p>
+
+            <div className="space-y-3">
+              <input
+                type="text"
+                placeholder="Tu Nombre y Apellido (opcional)"
+                value={capturaNombre}
+                onChange={(e) => setCapturaNombre(e.target.value)}
+                className="w-full p-3 rounded-xl bg-[#FAF6FF] border border-[#EADBEE] text-sm text-[#4A3462] focus:outline-none font-sans"
+              />
+              <a
+                href={`https://wa.me/584121862639?text=${encodeURIComponent(
+                  capturaNombre.trim()
+                    ? `Hola, soy ${capturaNombre.trim()} y adjunto el capture del Pago Móvil para los XV años de Nicole.`
+                    : "Hola, adjunto el capture del Pago Móvil para los XV años de Nicole."
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block w-full py-3.5 bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs tracking-wider uppercase font-bold rounded-xl text-center font-sans shadow-md transition-colors"
+              >
+                📲 Enviar Capture por WhatsApp
+              </a>
+            </div>
           </div>
         </div>
       )}
+      
 
       {/* REPRODUCTOR FLOTANTE */}
       {isOpen && (
