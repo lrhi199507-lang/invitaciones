@@ -311,7 +311,7 @@ const [nombreTrivia, setNombreTrivia] = useState('');
         </div>
       )}
 
-            {/* MODAL PARA PAGO MÓVIL Y COMPROBANTE */}
+                  {/* MODAL PARA PAGO MÓVIL Y COMPROBANTE */}
       {modalPagoOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4 backdrop-blur-sm">
           <div className="relative max-w-sm w-full bg-white rounded-3xl p-6 shadow-2xl border border-[#E5C158]/40 text-left">
@@ -344,8 +344,8 @@ const [nombreTrivia, setNombreTrivia] = useState('');
               <a
                 href={`https://wa.me/584121862639?text=${encodeURIComponent(
                   capturaNombre.trim()
-                    ? `Hola, soy ${capturaNombre.trim()} y adjunto el capture del Pago Móvil para los XV años de Nicole.`
-                    : "Hola, adjunto el capture del Pago Móvil para los XV años de Nicole."
+                    ? `¡Hola, Nicole! Soy ${capturaNombre.trim()} ✨ Te envío el capture de mi regalo por Pago Móvil para tus XV años. ¡Que sigas brillando y disfrutes muchísimo tu noche! 💜`
+                    : "¡Hola, Nicole! ✨ Te envío el capture de mi regalo por Pago Móvil para tus XV años. ¡Que sigas brillando y disfrutes muchísimo tu noche! 💜"
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
