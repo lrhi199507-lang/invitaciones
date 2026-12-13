@@ -696,11 +696,13 @@ const [nombreTrivia, setNombreTrivia] = useState('');
 
                 {!triviaEnviada ? (
                   <button
-                    onClick={enviarTrivia}
-                    className="w-full py-3 bg-[#5B3E7A] text-white text-xs tracking-wider uppercase font-semibold rounded-full shadow-md font-sans cursor-pointer hover:bg-[#4a3163] transition-colors"
-                  >
-                    Guardar Resultado de {nombreInvitadoActual} 🎁
-                  </button>
+  type="button"
+  onClick={enviarTrivia}
+  disabled={guardandoTrivia}
+  className="w-full py-3.5 bg-[#5B3E7A] hover:bg-[#4a3163] active:scale-95 disabled:opacity-60 disabled:active:scale-100 text-white text-xs tracking-wider uppercase font-semibold rounded-full shadow-md font-sans cursor-pointer transition-all"
+>
+  {guardandoTrivia ? 'Guardando resultado...' : `Guardar Resultado de ${nombreInvitadoActual} 🎁`}
+</button>
                 ) : (
                   <p className="text-sm font-semibold text-green-700 font-sans pt-2">
                     ✨ ¡Resultado guardado con éxito! Ya no podrás volver a jugar.
