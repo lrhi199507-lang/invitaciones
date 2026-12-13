@@ -324,9 +324,9 @@ const [nombreTrivia, setNombreTrivia] = useState('');
 
             <h4 className="text-2xl font-bold text-[#5B3E7A] mb-3 text-center" style={{ fontFamily: "'Alex Brush', cursive" }}>Datos de Pago Móvil</h4>
             <div className="text-sm space-y-1.5 text-[#4A3462] font-sans bg-[#F3ECF8]/50 p-4 rounded-2xl mb-4 border border-[#EADBEE]">
-              <p><strong>Banco:</strong> Bancamiga / Mercantil</p>
-              <p><strong>Teléfono:</strong> 0412-1234567</p>
-              <p><strong>C.I:</strong> V-12.345.678</p>
+              <p><strong>Banco:</strong> Bancamiga</p>
+              <p><strong>Teléfono:</strong> 0412-1862639</p>
+              <p><strong>C.I:</strong> V-35.040.804</p>
             </div>
 
             <p className="text-xs text-[#7A6282] mb-2 font-sans font-medium text-center">¿Realizaste tu transferencia? Sube tu comprobante:</p>
