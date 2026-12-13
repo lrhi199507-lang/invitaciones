@@ -911,13 +911,14 @@ const [nombreTrivia, setNombreTrivia] = useState('');
                 onChange={(e) => setCancionUrl(e.target.value)}
                 className="w-full p-3.5 rounded-xl bg-[#F3ECF8] border border-[#EADBEE] text-sm text-[#4A3462] focus:outline-none font-sans"
               />
-              <button 
-                onClick={enviarCancion} 
-                className="w-full py-3 rounded-full bg-[#5B3E7A] text-white text-xs font-sans uppercase font-semibold cursor-pointer"
-              >
-                Sugerir Canción
-              </button>
-            </div>
+              <button
+  type="button"
+  onClick={enviarCancion}
+  disabled={enviandoCancion || !cancionUrl.trim()}
+  className="w-full py-3.5 rounded-full bg-[#5B3E7A] hover:bg-[#4a3163] active:scale-95 disabled:opacity-50 disabled:active:scale-100 text-white text-xs font-sans uppercase font-semibold shadow-md cursor-pointer transition-all"
+>
+  {enviandoCancion ? 'Enviando canción...' : 'Sugerir Canción'}
+</button>
           ) : (
             <p className="text-sm font-semibold text-[#5B3E7A]">¡Gracias por tu recomendación!</p>
           )}
