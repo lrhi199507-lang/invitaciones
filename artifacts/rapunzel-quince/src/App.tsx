@@ -40,6 +40,15 @@ export default function App() {
   const [aciertos, setAciertos] = useState(0);
 const [nombreTrivia, setNombreTrivia] = useState('');
   const [triviaEnviada, setTriviaEnviada] = useState(false);
+
+    const [yaJugaronTrivia, setYaJugaronTrivia] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('trivia_jugados') || '[]');
+    } catch {
+      return [];
+    }
+  });
+  
   
   const triviaPreguntas = [
     {
@@ -62,6 +71,18 @@ const [nombreTrivia, setNombreTrivia] = useState('');
   // Contador
   const [timeLeft, setTimeLeft] = useState({ dias: 0, horas: 0, minutos: 0, segundos: 0 });
 
+  useEffect(() => {
+    fetch(`${GOOGLE_SHEETS_SCRIPT_URL}?tipo=trivia`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data.jugados)) {
+          setYaJugaronTrivia((prev) => Array.from(new Set([...prev, ...data.jugados])));
+        }
+      })
+      .catch(() => {});
+  }, []);
+  
+  
   useEffect(() => {
     const targetDate = new Date('2027-01-16T19:00:00').getTime();
     const interval = setInterval(() => {
@@ -103,6 +124,11 @@ const [nombreTrivia, setNombreTrivia] = useState('');
     return () => observer.disconnect();
   }, [isOpen]);
 
+    const nombreInvitadoActual = familiaSeleccionada?.nombre.trim() || '';
+  const yaJugoActual = nombreInvitadoActual
+    ? yaJugaronTrivia.some((n) => n.toLowerCase() === nombreInvitadoActual.toLowerCase())
+    : false;
+  
   const toggleAudio = () => {
     if (audioRef.current) {
       if (isPlaying) {
@@ -201,30 +227,37 @@ const [nombreTrivia, setNombreTrivia] = useState('');
   };
   
 
-        const enviarTrivia = async () => {
-    if (!nombreTrivia.trim()) {
-      alert("Por favor ingresa tu nombre para registrar tu resultado.");
+          const enviarTrivia = async () => {
+    if (!nombreInvitadoActual) {
+      alert("Primero debes confirmar tu asistencia.");
+      return;
+    }
+    if (yaJugoActual) {
+      alert("Ya participaste en la trivia.");
       return;
     }
     try {
-        await fetch(GOOGLE_SHEETS_SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            tipo: "trivia",
-            nombre: nombreTrivia,
-            aciertos: aciertos,
-            fecha: new Date().toLocaleString()
-          })
-        });
-        setTriviaEnviada(true); // <-- ESTA LÍNEA DEBE IR DENTRO DEL TRY
+      await fetch(GOOGLE_SHEETS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tipo: "trivia",
+          nombre: nombreInvitadoActual,
+          aciertos: aciertos,
+          fecha: new Date().toLocaleString()
+        })
+      });
+
+      const actualizados = Array.from(new Set([...yaJugaronTrivia, nombreInvitadoActual]));
+      setYaJugaronTrivia(actualizados);
+      localStorage.setItem('trivia_jugados', JSON.stringify(actualizados));
+      setTriviaEnviada(true);
     } catch (e) {
       console.error(e);
       alert("Error al guardar el resultado de la trivia.");
     }
   };
-  
   
 
   // Componente reutilizable para el divisor con el Sol de Rapunzel
@@ -557,17 +590,36 @@ const [nombreTrivia, setNombreTrivia] = useState('');
           </a>
         </section>
 
-        {/* TRIVIA INTERACTIVA */}
+                {/* TRIVIA INTERACTIVA */}
         <section className="reveal opacity-0 translate-y-10 transition-all duration-1000 py-14 px-6 bg-[#F3ECF8]/90 relative z-20">
           <div className="max-w-md mx-auto bg-white/95 backdrop-blur-sm rounded-3xl p-6 shadow-md border border-[#EADBEE] text-center">
             <h3 className="text-4xl text-[#5B3E7A] mb-1" style={{ fontFamily: "'Alex Brush', cursive" }}>Trivia</h3>
             <p className="text-xs tracking-widest text-[#4A3462] uppercase font-sans font-bold mb-2">¿QUÉ TANTO ME CONOCES?</p>
             <div className="mb-4"><SeparadorSol /></div>
 
-            {preguntaActual < triviaPreguntas.length ? (
+            {!confirmadoExito || !familiaSeleccionada ? (
+              <div className="py-4 space-y-2">
+                <p className="text-sm text-[#4A3462] font-sans font-semibold">
+                  Primero confirma tu asistencia más abajo 👇
+                </p>
+                <p className="text-xs italic text-[#7A6282] font-sans">
+                  Al confirmar tu asistencia se habilitará la trivia con tu nombre y tendrás un solo intento.
+                </p>
+              </div>
+            ) : yaJugoActual && !triviaEnviada ? (
+              <div className="py-4 space-y-2">
+                <span className="text-3xl">✨</span>
+                <p className="text-sm font-bold text-[#5B3E7A] font-sans">
+                  {nombreInvitadoActual}, ya realizaste la trivia.
+                </p>
+                <p className="text-xs text-[#7A6282] font-sans">
+                  Solo se permite un intento por invitado. ¡Nos vemos en la fiesta!
+                </p>
+              </div>
+            ) : preguntaActual < triviaPreguntas.length ? (
               <div>
                 <p className="text-[10px] tracking-widest text-[#7A6282] uppercase font-sans mb-2 font-semibold">
-                  PREGUNTA {preguntaActual + 1} DE {triviaPreguntas.length}
+                  JUGANDO: {nombreInvitadoActual.toUpperCase()} · PREGUNTA {preguntaActual + 1} DE {triviaPreguntas.length}
                 </p>
                 <h4 className="text-base font-bold text-[#4A3462] mb-6 font-sans">
                   {triviaPreguntas[preguntaActual].pregunta}
@@ -622,46 +674,36 @@ const [nombreTrivia, setNombreTrivia] = useState('');
                   </div>
                 )}
               </div>
-                        ) : (
+            ) : (
               <div className="py-4 space-y-4">
                 <span className="text-4xl">👑</span>
                 <h4 className="text-xl font-bold text-[#5B3E7A] font-sans">¡Trivia Completada!</h4>
                 <p className="text-sm text-[#4A3462] font-sans">
-                  Acertaste <strong>{aciertos}</strong> de <strong>{triviaPreguntas.length}</strong> preguntas.
+                  <strong>{nombreInvitadoActual}</strong>, acertaste <strong>{aciertos}</strong> de <strong>{triviaPreguntas.length}</strong> preguntas.
                 </p>
                 <p className="text-xs italic text-[#7A6282] max-w-xs mx-auto">
-                  {aciertos === 3 
-                    ? "¡Eres todo un experto en mi vida! Nos vemos pronto para celebrar juntos." 
+                  {aciertos === 3
+                    ? "¡Eres todo un experto en mi vida! Nos vemos pronto para celebrar juntos."
                     : "¡Gracias por jugar! Esta noche compartiremos recuerdos inolvidables."}
                 </p>
 
                 {!triviaEnviada ? (
-                  <div className="space-y-3 pt-2">
-                    <p className="text-xs text-[#7A6282] font-sans">Ingresa tu nombre para registrar tu resultado:</p>
-                    <input
-                      type="text"
-                      placeholder="Tu Nombre y Apellido"
-                      value={nombreTrivia}
-                      onChange={(e) => setNombreTrivia(e.target.value)}
-                      className="w-full p-3 rounded-xl bg-[#FAF6FF] border border-[#EADBEE] text-sm text-[#4A3462] focus:outline-none font-sans"
-                    />
-                    <button
-                      onClick={enviarTrivia}
-                      className="w-full py-3 bg-[#5B3E7A] text-white text-xs tracking-wider uppercase font-semibold rounded-full shadow-md font-sans cursor-pointer hover:bg-[#4a3163] transition-colors"
-                    >
-                      Guardar mi Resultado 🎁
-                    </button>
-                  </div>
+                  <button
+                    onClick={enviarTrivia}
+                    className="w-full py-3 bg-[#5B3E7A] text-white text-xs tracking-wider uppercase font-semibold rounded-full shadow-md font-sans cursor-pointer hover:bg-[#4a3163] transition-colors"
+                  >
+                    Guardar Resultado de {nombreInvitadoActual} 🎁
+                  </button>
                 ) : (
                   <p className="text-sm font-semibold text-green-700 font-sans pt-2">
-                    ✨ ¡Resultado guardado con éxito!
+                    ✨ ¡Resultado guardado con éxito! Ya no podrás volver a jugar.
                   </p>
                 )}
               </div>
             )}
-            
           </div>
         </section>
+        
 
                 {/* CÓDIGO QR / ÁLBUM DE RECUERDOS */}
         <section className="reveal opacity-0 translate-y-10 transition-all duration-1000 py-14 px-6 text-center max-w-md mx-auto relative z-20">
