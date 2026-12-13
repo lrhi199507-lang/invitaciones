@@ -804,11 +804,14 @@ const [nombreTrivia, setNombreTrivia] = useState('');
                   </div>
                 )}
               </div>
-            ) : confirmadoExito ? (
+           ) : confirmadoExito ? (
               <div className="py-4">
                 <h4 className="text-xl font-bold text-[#5B3E7A] font-sans mb-1">¡Asistencia Confirmada!</h4>
                 <p className="text-sm text-[#7A6282]">
-                  Guardamos {asistentesConfirmados} lugar(es) para la <strong>{familiaSeleccionada.nombre}</strong>.
+                  Guardamos {asistentesConfirmados}{" "}
+                  {asistentesConfirmados === 1 ? "lugar" : "lugares"} para{" "}
+                  <strong>{familiaSeleccionada.nombre}</strong>
+                  {asistentesConfirmados > 1 ? " y sus acompañantes" : ""}.
                 </p>
               </div>
             ) : (
