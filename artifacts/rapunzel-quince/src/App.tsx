@@ -24,6 +24,8 @@ export default function App() {
   // Playlist
   const [cancionUrl, setCancionUrl] = useState('');
   const [playlistEnviada, setPlaylistEnviada] = useState(false);
+  const [enviandoCancion, setEnviandoCancion] = useState(false);
+  
 
   // Modal para Galería
   const [imagenAmpliada, setImagenAmpliada] = useState<string | null>(null);
@@ -209,24 +211,27 @@ const [nombreTrivia, setNombreTrivia] = useState('');
   };
 
         const enviarCancion = async () => {
-    if (!cancionUrl.trim()) return;
-    try {
-        await fetch(GOOGLE_SHEETS_SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            tipo: "playlist",
-            cancion: cancionUrl,
-            fecha: new Date().toLocaleString()
-          })
-        });
-        setPlaylistEnviada(true); // <-- ESTA LÍNEA DEBE IR DENTRO DEL TRY
-    } catch (e) {
-      console.error(e);
-      alert("Error al sugerir la canción.");
-    }
-  };
+  if (enviandoCancion || !cancionUrl.trim()) return;
+  setEnviandoCancion(true);
+  try {
+    await fetch(GOOGLE_SHEETS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tipo: "playlist",
+        cancion: cancionUrl.trim(),
+        fecha: new Date().toLocaleString()
+      })
+    });
+    setPlaylistEnviada(true);
+  } catch (e) {
+    console.error(e);
+    alert("Error al sugerir la canción.");
+  } finally {
+    setEnviandoCancion(false);
+  }
+};
   
 
           const enviarTrivia = async () => {
