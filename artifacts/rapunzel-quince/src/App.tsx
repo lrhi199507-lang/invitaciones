@@ -40,6 +40,8 @@ export default function App() {
   const [aciertos, setAciertos] = useState(0);
 const [nombreTrivia, setNombreTrivia] = useState('');
   const [triviaEnviada, setTriviaEnviada] = useState(false);
+  const [guardandoTrivia, setGuardandoTrivia] = useState(false);
+
 
     const [yaJugaronTrivia, setYaJugaronTrivia] = useState<string[]>(() => {
     try {
@@ -228,36 +230,41 @@ const [nombreTrivia, setNombreTrivia] = useState('');
   
 
           const enviarTrivia = async () => {
-    if (!nombreInvitadoActual) {
-      alert("Primero debes confirmar tu asistencia.");
-      return;
-    }
-    if (yaJugoActual) {
-      alert("Ya participaste en la trivia.");
-      return;
-    }
-    try {
-      await fetch(GOOGLE_SHEETS_SCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          tipo: "trivia",
-          nombre: nombreInvitadoActual,
-          aciertos: aciertos,
-          fecha: new Date().toLocaleString()
-        })
-      });
+  if (guardandoTrivia) return;
+  if (!nombreInvitadoActual) {
+    alert("Primero debes confirmar tu asistencia.");
+    return;
+  }
+  if (yaJugoActual) {
+    alert("Ya participaste en la trivia.");
+    return;
+  }
 
-      const actualizados = Array.from(new Set([...yaJugaronTrivia, nombreInvitadoActual]));
-      setYaJugaronTrivia(actualizados);
-      localStorage.setItem('trivia_jugados', JSON.stringify(actualizados));
-      setTriviaEnviada(true);
-    } catch (e) {
-      console.error(e);
-      alert("Error al guardar el resultado de la trivia.");
-    }
-  };
+  setGuardandoTrivia(true);
+  try {
+    await fetch(GOOGLE_SHEETS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tipo: "trivia",
+        nombre: nombreInvitadoActual,
+        aciertos: aciertos,
+        fecha: new Date().toLocaleString()
+      })
+    });
+
+    const actualizados = Array.from(new Set([...yaJugaronTrivia, nombreInvitadoActual]));
+    setYaJugaronTrivia(actualizados);
+    localStorage.setItem('trivia_jugados', JSON.stringify(actualizados));
+    setTriviaEnviada(true);
+  } catch (e) {
+    console.error(e);
+    alert("Error al guardar el resultado de la trivia.");
+  } finally {
+    setGuardandoTrivia(false);
+  }
+};
   
 
   // Componente reutilizable para el divisor con el Sol de Rapunzel
