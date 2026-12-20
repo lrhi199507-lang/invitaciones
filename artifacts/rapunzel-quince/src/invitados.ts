@@ -58,5 +58,9 @@ export const LISTA_INVITADOS: Invitado[] = [
   { id: 50, nombre: "Ashley Borrero", pases: 3, pasesMaximos: 3 },
   { id: 51, nombre: "Nicole Sosa", pases: 2, pasesMaximos: 2 },
   { id: 52, nombre: "Sebastian Micerol", pases: 1, pasesMaximos: 1 },
-  { id: 53, nombre: "Jesus Álvarez", pases: 1, pasesMaximos: 1 }
+  { id: 53, nombre: "Johan Ortega", pases: 3, pasesMaximos: 3 },
+  { id: 54, nombre: "Oscar Torres", pases: 2, pasesMaximos: 2 },
+  { id: 55, nombre: "Moises Colmenarez", pases: 1, pasesMaximos: 1 },
+  { id: 56, nombre: "Ana Sierra", pases: 2, pasesMaximos: 2 },
+  { id: 54, nombre: "Jesus Álvarez", pases: 1, pasesMaximos: 1 }
 ];
