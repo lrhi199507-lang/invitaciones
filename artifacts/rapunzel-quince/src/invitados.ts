@@ -62,5 +62,5 @@ export const LISTA_INVITADOS: Invitado[] = [
   { id: 54, nombre: "Oscar Torres", pases: 2, pasesMaximos: 2 },
   { id: 55, nombre: "Moises Colmenarez", pases: 1, pasesMaximos: 1 },
   { id: 56, nombre: "Ana Sierra", pases: 2, pasesMaximos: 2 },
-  { id: 54, nombre: "Jesus Álvarez", pases: 1, pasesMaximos: 1 }
+  { id: 57, nombre: "Jesus Álvarez", pases: 1, pasesMaximos: 1 }
 ];
